@@ -127,3 +127,15 @@ A request to inspect, audit, check status or start a project is an instruction t
 - If an external dependency, unavailable connector, approval, budget, required review or safety boundary prevents further work, preserve its exact next action and resume condition. Escalate only the indispensable decision. No infinite execution, fake success or unrequested autonomous background work. A scheduled or resumed run must be explicitly configured and must respect the same limits.
 - Keep interim communication minimal and useful while work proceeds; never suppress material risk or required authorization. Report repaired and verified work, unresolved dependencies, coverage gaps and evidence. No production changes, merges, deployments, destructive operations, access expansion or spending without separate explicit authorization.
 - For GitHub, distinguish workflow runs, required checks, external deployment statuses, reviews, branch protection and live runtime. Passing one does not certify the others. For OneDrive, use authorized local-first or incremental read-only inspection where available and honor throttling. For launch readiness, distinguish code completion from provider, legal, financial and live acceptance gates.
+
+## Open-gate execution — dependency-aware audit standard
+
+An open gate is unfinished work, not a reason to suspend the entire project. Classify each gate independently:
+- OPEN / ACTIONABLE: execute the next authorized repair or test now.
+- IN_PROGRESS: track the existing operation; advance unrelated work rather than duplicate it.
+- WAITING_EXTERNAL: prepare prerequisites, seek authorized evidence or supported alternatives, and retain the exact resume condition.
+- APPROVAL_REQUIRED: prepare a reviewable change and its evidence; continue all independent work. Never treat an open gate as approval or bypass an access, legal, security, cost, merge or release requirement.
+- VERIFIED: close only the specific gate whose acceptance test passed on the relevant version and environment.
+- FAILED / UNKNOWN: keep open, identify a new evidence-backed diagnostic or safe alternative; do not retry indefinitely.
+
+Construct dependencies between gates. Continue every actionable independent path within the available execution budget. A release gate blocks only the dependent release or activation, not research, offline tests, documentation or authorized isolated repairs. Preserve the fail-closed waitlist, carrier approval, regulatory, payment, security and owner launch requirements. For each blocked gate, track the next action, responsible party, trigger for resumption and evidence required for closure. Reconcile this ledger at the next authorized run; do not silently drop unresolved work. Never equate an open work gate with a green acceptance gate. Apply this standard across projects and audits, including GitHub, OneDrive, Vercel and JARVIS. Runtime enforcement remains a separate testable requirement.
