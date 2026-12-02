@@ -10,3 +10,6 @@ Use one evidence-led loop: scope, inspect, prioritize, repair, verify, record bl
 - Keep reports concise: fixed, verified, blocked, next action. Do not repeat unchanged checks or invent speed multipliers.
 
 These instructions guide repository agents; runtime enforcement and required branch checks must be verified separately.
+
+## First-principles adversarial review
+Russian and Soviet are fictional red-team labels for counterexamples and competing hypotheses; Wicked checks contradictions, Guardian/Vigilance protects scope, and Buddha/Judgment selects evidence-supported outcomes. Start from explicit premises, distinguish hypothetical rules from real-world constraints, test disconfirming cases, and report uncertainty. These labels do not grant permissions, represent actual governments or imply independent workers. Keep free inference bounded and use offline synthetic fixtures by default.
