@@ -22,7 +22,8 @@ export function createIdempotencyStore({ maxEntries = 10000 } = {}) {
       });
     }
 
-    if (entries.size >= maxEntries) entries.delete(entries.keys().next().value);
+    // Never evict replay protection silently, including for in-flight operations.
+    if (entries.size >= maxEntries) return Object.freeze({ accepted: false, reason: "idempotency_unavailable" });
     entries.set(cleanKey, { fingerprint: digest, operationId: request.operationId, state: "running" });
     return Object.freeze({ accepted: true, reason: null, operationId: request.operationId });
   }
