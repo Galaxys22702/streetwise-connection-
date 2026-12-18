@@ -29,10 +29,11 @@ test('leaving the page while sharing an invite does not end the waiting room', a
     }) } },
     addEventListener:(event,handler) => { events[event] = handler; },
     setTimeout:() => 1, clearTimeout() {},
-    fetch:async path => {
+    fetch:async (path, options) => {
+      assert.equal(options.redirect, 'error');
       requests.push(path);
-      const reply = path === '/rooms' ? { roomId:'local-test-room', key:'placeholder',
-        invitation:'placeholder',iceServers:[] } : { events:[] };
+      const reply = path === '/rooms' ? { roomId:'a'.repeat(48), key:'b'.repeat(48),
+        invitation:'c'.repeat(48),iceServers:[] } : { events:[] };
       return { ok:true,json:async () => reply };
     }
   });
@@ -44,4 +45,24 @@ test('leaving the page while sharing an invite does not end the waiting room', a
   getElementById('end').click();
   assert.equal(requests.filter(path => path.endsWith('/leave')).length,1);
   assert.equal(stopped,true);
+});
+
+test('an incomplete invite displays an error and never starts a call', async () => {
+  const nodes = new Map();
+  const getElementById = id => {
+    if (!nodes.has(id)) nodes.set(id, {
+      addEventListener(type, handler) { this[type] = handler; }
+    });
+    return nodes.get(id);
+  };
+  const location = new URL('https://pilot.example/#room=' + 'a'.repeat(48));
+  runInNewContext(readFileSync(new URL('../public/call.js', import.meta.url), 'utf8'), {
+    document:{ getElementById }, location, URLSearchParams,
+    history:{ replaceState:(_state, _title, pathname) => assert.equal(pathname, '/') },
+    addEventListener() {},
+    fetch:() => assert.fail('Incomplete invite should never make a request')
+  });
+  await getElementById('start').click();
+  assert.equal(getElementById('start').disabled, true);
+  assert.match(getElementById('status').textContent, /invite is invalid/);
 });

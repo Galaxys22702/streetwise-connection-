@@ -30,7 +30,6 @@ const server = createServer((req, res) => {
     return res.end(JSON.stringify({
       service: 'moonfire-mobile-gateway',
       status: 'online',
-      openclawConnected: false,
       hpConnected: false,
       timestamp: new Date().toISOString()
     }));
