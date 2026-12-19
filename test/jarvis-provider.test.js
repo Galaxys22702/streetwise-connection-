@@ -27,7 +27,7 @@ test("an OpenRouter key alone enables free chat with a zero price ceiling and no
   assert.deepEqual(result, { ok: true, reply: "READY", source: "ai" });
 });
 
-test("free API and OpenClaw model IDs normalize while paid Auto and paid models fail before inference", async () => {
+test("free API and provider-prefixed model IDs normalize while paid Auto and paid models fail before inference", async () => {
   for (const model of ["openrouter/free", "openrouter/openrouter/free", "vendor/model:free", "openrouter/vendor/model:free"]) {
     const resolved = resolveJarvisProvider({ ...env, JARVIS_AI_MODEL: model });
     assert.equal(resolved.model, model.includes("vendor") ? "vendor/model:free" : "openrouter/free");

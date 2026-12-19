@@ -54,5 +54,5 @@ test("Jarvis preflight disables the owner-token form only for explicit 503 unava
   assert.ok(ui.includes('"jarvis_disabled", "jarvis_access_not_configured"'));
   assert.ok(ui.includes('byId("access-token").disabled = true'));
   assert.ok(ui.includes('byId("connect-form").querySelector("button").disabled = true'));
-  assert.ok(ui.includes('The Railway OpenClaw gateway is a separate service.'));
+  assert.ok(ui.includes('The private JARVIS API on this website is not enabled.'));
 });

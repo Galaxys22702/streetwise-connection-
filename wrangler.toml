@@ -6,3 +6,6 @@ main = "./cloudflare-worker.js"
 directory = "./public/"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+[previews.vars]
+STREETWISE_PREVIEW = "true"

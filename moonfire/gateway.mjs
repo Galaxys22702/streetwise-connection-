@@ -26,6 +26,6 @@ const server = createServer((req, res) => {
     return res.end(JSON.stringify({ error: 'not_found' }));
   }
   res.writeHead(200);
-  res.end(JSON.stringify({ service: 'moonfire', status: 'online', openclaw: 'not_connected', device: 'gateway_only', time: new Date().toISOString() }));
+  res.end(JSON.stringify({ service: 'moonfire', status: 'online', device: 'gateway_only', time: new Date().toISOString() }));
 });
 server.listen(port, host, () => console.log('MOONFIRE gateway listening on ' + host + ':' + port));

@@ -209,7 +209,7 @@ async function checkJarvisEndpoint() {
     byId("access-token").disabled = true;
     byId("connect-form").querySelector("button").disabled = true;
     byId("token-note").textContent =
-      "The private JARVIS API on this website is not enabled. The Railway OpenClaw gateway is a separate service.";
+      "The private JARVIS API on this website is not enabled.";
     byId("notice").textContent =
       "Website JARVIS is unavailable until its private server configuration is enabled. No access token was sent.";
   } catch {

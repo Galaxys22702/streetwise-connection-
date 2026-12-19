@@ -51,7 +51,7 @@ export async function validateModel(model, options = {}) {
     // A catalog failure is also a block.
   }
   const dataDir = process.env.JARVIS_DATA_DIR || '/data';
-  const sha = safeModel(process.env.RAILWAY_GIT_COMMIT_SHA || 'local');
+  const sha = safeModel(process.env.GITHUB_SHA || 'local');
   const entry = `${new Date().toISOString()} sha=${sha} model=${safeModel(model)} blocked\n`;
   try {
     await fs.mkdir(dataDir, { recursive: true });

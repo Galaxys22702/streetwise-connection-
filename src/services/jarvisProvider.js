@@ -23,7 +23,7 @@ export function resolveJarvisProvider(env = process.env) {
   let model = String(env.JARVIS_AI_MODEL || env.OPENROUTER_MODEL || (openrouter ? FREE_MODEL : "")).trim();
   if (!model) return null;
   if (openrouter) {
-    // Accept OpenClaw's provider-prefixed IDs as well as OpenRouter API IDs.
+    // Accept both provider-prefixed and canonical OpenRouter model IDs.
     if (model.startsWith("openrouter/") && model.split("/").length === 3) model = model.slice(11);
     if (model !== FREE_MODEL && !/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._:-]+:free$/.test(model)) {
       throw problem("jarvis_free_model_required");

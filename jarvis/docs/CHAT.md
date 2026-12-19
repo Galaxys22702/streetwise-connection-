@@ -11,7 +11,7 @@ Use Node.js 24 and install with `npm ci`. Store configuration in an ignored loca
 | `JARVIS_ENABLED=true` | Explicitly enable the private API; disabled by default. |
 | `JARVIS_ACCESS_TOKEN` | A separate random owner-access token, at least 32 characters. This is not your provider API key. |
 | `JARVIS_AI_KEY` | Server-only provider credential. For OpenRouter, `OPENROUTER_API_KEY` is also accepted. |
-| `JARVIS_AI_MODEL` | Defaults to `openrouter/free` on OpenRouter. Only that router and model IDs ending in `:free` are accepted there. OpenClaw-prefixed free IDs are normalized. |
+| `JARVIS_AI_MODEL` | Defaults to `openrouter/free` on OpenRouter. Only that router and model IDs ending in `:free` are accepted there. |
 | `JARVIS_AI_URL` | Optional HTTPS chat-completions endpoint; defaults to `https://openrouter.ai/api/v1/chat/completions`. Existing custom providers require their explicit URL, model and `JARVIS_AI_KEY`. |
 
 OpenRouter requests include `provider.max_price` with zero prompt and completion prices and have no paid fallback. Free rate limits, account restrictions and upstream outages still apply. A provider-specific `OPENROUTER_API_KEY` is never forwarded to a custom provider host. The status field `aiConfigured` validates local configuration; it does not test credentials or prove a completed reply.

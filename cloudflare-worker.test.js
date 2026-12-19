@@ -74,6 +74,44 @@ test("keeps JARVIS locked without a private access token and customer APIs close
 const token = "local-test-only-token-that-is-not-a-real-secret";
 const auth = { authorization: `Bearer ${token}` };
 
+test("preview serves static assets and never calls live APIs", async () => {
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => {
+    upstreamCalls++;
+    return new Response(null, { status: 500 });
+  };
+  const env = {
+    STREETWISE_PREVIEW: "true",
+    JARVIS_ACCESS_TOKEN: token,
+    OPENROUTER_API_KEY: "not-a-real-key",
+    ASSETS: { fetch: async () => new Response("preview asset") }
+  };
+
+  const status = await worker.fetch(new Request(`${base}/api/public-status`), env);
+  assert.equal(status.status, 503);
+  assert.equal((await status.json()).waitlist.open, false);
+
+  const waitlist = await worker.fetch(new Request(`${base}/api/waitlist`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "test@example.test", consentVersion: consent })
+  }), env);
+  assert.equal(waitlist.status, 503);
+  assert.equal((await waitlist.json()).error, "preview_api_unavailable");
+
+  const chat = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] })
+  }), env);
+  assert.equal(chat.status, 503);
+  assert.equal((await chat.json()).error, "preview_api_unavailable");
+  assert.equal(upstreamCalls, 0);
+
+  const asset = await worker.fetch(new Request(`${base}/index.html`), env);
+  assert.equal(await asset.text(), "preview asset");
+});
+
 test("rejects an incorrect JARVIS token", async () => {
   const res = await worker.fetch(new Request(`${base}/api/jarvis/status`, {
     headers: { authorization: "Bearer incorrect" }
