@@ -1,15 +1,17 @@
 const element = id => document.getElementById(id);
+const isRoomId = value => typeof value === 'string' && /^[a-f0-9]{48}$/.test(value);
 const fragment = new URLSearchParams(location.hash.slice(1));
-const invite = fragment.has('room') && fragment.has('invite')
-  ? { roomId: fragment.get('room'), key: fragment.get('invite') }
-  : null;
-if (invite) history.replaceState(null, '', location.pathname);
+const hasInvite = fragment.has('room') || fragment.has('invite');
+const roomId = fragment.get('room');
+const inviteKey = fragment.get('invite');
+const invite = isRoomId(roomId) && isRoomId(inviteKey) ? { roomId, key: inviteKey } : null;
+if (hasInvite) history.replaceState(null, '', location.pathname);
 let active = null;
 const status = message => { element('status').textContent = message; };
 
 async function request(path, { key, method = 'POST', body, keepalive = false } = {}) {
   const response = await fetch(path, {
-    method, keepalive,
+    method, keepalive, redirect: 'error',
     signal: keepalive ? undefined : AbortSignal.timeout(12_000),
     headers: { 'X-Streetwise': '1', ...(key && { 'X-Room-Key': key }), ...(body && { 'Content-Type': 'application/json' }) },
     body: body && JSON.stringify(body)
@@ -24,7 +26,8 @@ async function request(path, { key, method = 'POST', body, keepalive = false } =
 }
 
 function roomRequest(call, action, options) {
-  return request('/rooms/' + call.roomId + '/' + action, { key: call.key, ...options });
+  if (!isRoomId(call.roomId)) return Promise.reject(Error('room_unavailable'));
+  return request('/rooms/' + encodeURIComponent(call.roomId) + '/' + action, { key: call.key, ...options });
 }
 
 function stop(call, message, notify = false) {
@@ -154,7 +157,7 @@ async function poll(call) {
 }
 
 element('start').addEventListener('click', async () => {
-  if (active) return;
+  if (active || (hasInvite && !invite)) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
     status('Open the call in a browser that supports WebRTC, using HTTPS or localhost.');
     return;
@@ -166,7 +169,9 @@ element('start').addEventListener('click', async () => {
   try {
     call.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
     const room = invite ? await roomRequest(invite, 'join') : await request('/rooms');
-    call.roomId = invite?.roomId || room.roomId;
+    const joinedRoomId = invite?.roomId || room.roomId;
+    if (!isRoomId(joinedRoomId)) throw Error('room_unavailable');
+    call.roomId = joinedRoomId;
     call.key = room.key;
     call.pc = new RTCPeerConnection({ iceServers: room.iceServers });
     call.pc.addEventListener('icecandidate', event => {
@@ -240,4 +245,7 @@ addEventListener('pagehide', () => {
 if (invite) {
   element('title').textContent = 'Join a voice call';
   element('start').textContent = 'Join call';
+} else if (hasInvite) {
+  element('start').disabled = true;
+  status('This invite is invalid. Ask the caller for a new link.');
 }

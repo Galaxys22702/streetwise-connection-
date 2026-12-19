@@ -1,11 +1,12 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-
-function digest(value) {
-  return createHash("sha256").update(String(value)).digest();
-}
+import { timingSafeEqual } from "node:crypto";
 
 function constantTimeEqual(left, right) {
-  return timingSafeEqual(digest(left), digest(right));
+  const expected = Buffer.from(right, "utf8");
+  const supplied = Buffer.from(left, "utf8");
+  const candidate = Buffer.alloc(expected.length);
+  supplied.copy(candidate);
+  const equal = timingSafeEqual(candidate, expected);
+  return equal && supplied.length === expected.length;
 }
 
 export function requireFacebookAdmin(req, env = process.env) {

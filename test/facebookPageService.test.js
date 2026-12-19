@@ -48,7 +48,9 @@ test("Meta token is sent in an Authorization header, never the URL", async () =>
   assert.equal(page.name, "Streetwise Connection");
   assert.equal(seen.options.headers.authorization, `Bearer ${baseEnv.META_PAGE_ACCESS_TOKEN}`);
   assert.equal(seen.url.includes(baseEnv.META_PAGE_ACCESS_TOKEN), false);
-  assert.match(seen.url, /graph\.facebook\.com\/v26\.0\/108798728689570/);
+  const graphUrl = new URL(seen.url);
+  assert.equal(graphUrl.origin, "https://graph.facebook.com");
+  assert.equal(graphUrl.pathname, "/v26.0/" + baseEnv.META_PAGE_ID);
 });
 
 test("encrypted OAuth Page credentials are used when no static token is configured", async () => {

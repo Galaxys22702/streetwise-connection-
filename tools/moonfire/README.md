@@ -1,6 +1,6 @@
 # MOONFIRE mobile gateway (prototype)
 
-A small authenticated **status-only** HTTP server. It does not connect to OpenClaw or the HP yet, and it cannot execute commands.
+A small authenticated **status-only** HTTP server. It reports prototype status without connecting to the HP or executing commands.
 
 ## Local launch
 
@@ -23,7 +23,7 @@ The token environment variable must be set in **both** sessions. For a quick loc
 
 ## iPhone access
 
-Do **not** open port 8787 to the public internet. First establish a private Tailscale connection and add an authenticated HTTPS reverse proxy that only exposes the status endpoint. In Apple Shortcuts use `Get Contents of URL` with an Authorization header (`Bearer <secret>`) to call `/status`. Keep the secret out of shared screenshots and shortcuts. Verify the response says `openclawConnected: false` and `hpConnected: false` until genuine live integrations exist.
+Do **not** open port 8787 to the public internet. First establish a private Tailscale connection and add an authenticated HTTPS reverse proxy that only exposes the status endpoint. In Apple Shortcuts use `Get Contents of URL` with an Authorization header (`Bearer <secret>`) to call `/status`. Keep the secret out of shared screenshots and shortcuts. Verify the response says `hpConnected: false` until genuine live integrations exist.
 
 ## Security limits
 

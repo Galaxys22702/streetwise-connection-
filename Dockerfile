@@ -16,7 +16,6 @@ COPY docs ./docs
 COPY test ./test
 COPY app/llm ./app/llm
 COPY jarvis ./jarvis
-COPY infra/openclaw ./infra/openclaw
 RUN node --check src/server.js \
  && node --check src/services/authService.js \
  && node --check src/services/paymentService.js \

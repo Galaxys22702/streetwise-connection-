@@ -27,7 +27,7 @@ Money Mode and Investigator save in this browser's local storage. Export backups
 - **Port in use:** close the other JARVIS window. Do not terminate unrelated applications.
 - **AI not configured:** restart and supply an OpenRouter key in the hidden prompt. The local app does not use `OPENAI_API_KEY`.
 - **Provider request failed:** check the specific notice: an unaccepted key, free quota/rate limit, account restriction, or unavailable provider. Failed attempts consume free quota, so avoid repeated retries. Do not paste credentials into issues or chat.
-- **Paid models blocked:** use `openrouter/free`, or set `OPENROUTER_MODEL` to an OpenRouter model ending in `:free`. OpenClaw-prefixed free IDs are normalized.
+- **Paid models blocked:** use `openrouter/free`, or set `OPENROUTER_MODEL` to an OpenRouter model ending in `:free`.
 - **DATABASE_URL required:** that is the separate hosted Streetwise command. Start this app with `Start-JARVIS.bat` or `npm run jarvis:local`; personal local chat does not need PostgreSQL.
 - **Phone cannot connect:** expected. The server listens only on the HP's loopback interface. Do not port-forward it.
 
