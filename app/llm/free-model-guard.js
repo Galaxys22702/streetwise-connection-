@@ -5,7 +5,6 @@ const API_URL = 'https://openrouter.ai/api/v1/models';
 const TTL_MS = 60 * 60 * 1000;
 let cache = { models: null, expiresAt: 0 };
 const isZero = value => value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value)) && Number(value) === 0;
-const safeModel = value => String(value).replace(/[^a-zA-Z0-9:._/-]/g, '_').slice(0, 160);
 
 export async function getVerifiedFreeModels({ fetchImpl = fetch, now = Date.now() } = {}) {
   if (cache.models && now < cache.expiresAt) return [...cache.models];
@@ -51,8 +50,7 @@ export async function validateModel(model, options = {}) {
     // A catalog failure is also a block.
   }
   const dataDir = process.env.JARVIS_DATA_DIR || '/data';
-  const sha = safeModel(process.env.GITHUB_SHA || 'local');
-  const entry = `${new Date().toISOString()} sha=${sha} model=${safeModel(model)} blocked\n`;
+  const entry = `${new Date().toISOString()} model blocked: not verified free\n`;
   try {
     await fs.mkdir(dataDir, { recursive: true });
     await fs.appendFile(path.join(dataDir, 'BLOCKED_MODEL'), entry, { mode: 0o600 });
