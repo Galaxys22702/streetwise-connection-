@@ -282,6 +282,13 @@ async function jarvisApi(request, env, path) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (env?.STREETWISE_PREVIEW === "true" && path.startsWith("/api/")) {
+      // The preview serves branch assets without calling the live services.
+      if (path === "/api/public-status" && request.method === "GET") {
+        return json(503, closedStatus());
+      }
+      return json(503, { error: "preview_api_unavailable" });
+    }
     if (path === "/api/public-status") {
       return request.method === "GET" ? checkWaitlist() : json(405, { error: "method_not_allowed" });
     }
