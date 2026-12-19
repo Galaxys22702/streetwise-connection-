@@ -212,7 +212,9 @@ export function createJarvis({
       if (!reservation.accepted) {
         const code = reservation.reason === "idempotency_replay"
           ? errorCodes.IDEMPOTENCY_REPLAY
-          : errorCodes.IDEMPOTENCY_CONFLICT;
+          : reservation.reason === "idempotency_unavailable"
+            ? errorCodes.IDEMPOTENCY_UNAVAILABLE
+            : errorCodes.IDEMPOTENCY_CONFLICT;
         setStatus(operationStatuses.BLOCKED, { ok: false, errorCode: code });
         audit.record({
           type: "idempotency_block",
