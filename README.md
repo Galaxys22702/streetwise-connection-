@@ -8,6 +8,8 @@ Streetwise does not own towers or licensed radio spectrum. The commercially real
 
 **Positioning:** Affordable cellular service without the usual confusion.
 
+Instagram: [@streetwiseconnection](https://www.instagram.com/streetwiseconnection/)
+
 ## Current launch state
 
 Launch target updated: **2026-11-21**
@@ -216,6 +218,11 @@ scripts/            build, syntax checks, tests, migrations, diagnostics
 test/               primary Node.js tests
 docs/               technical, launch, financial, provider and business documents
 lab/                isolated non-production Open5GS validation
+moonfire/           MOONFIRE mobile gateway prototype (status-only)
+tools/              standalone tool prototypes (incl. tools/moonfire)
+integrations/       Git submodules (superpowers, repo-audit-cleanup)
+database/           core foundation SQL and database notes
+cloudflare-worker.js  Cloudflare Worker entry (wrangler.toml configures it)
 .github/workflows/  CI, security and provider/payment/lab validation
 ```
 

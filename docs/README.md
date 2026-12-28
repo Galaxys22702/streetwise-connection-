@@ -14,7 +14,7 @@ Use this file as the starting point for repository documentation. `launch/PROJEC
 
 ## Finance
 
-Start with [Finance](./finance/README.md) for the financial control centre, including pricing, cost evidence, unit economics, launch capital and payment readiness.
+Start with [Financial Readiness](./finance/FINANCIAL_READINESS.md) for pricing, cost evidence, unit economics, launch capital and payment readiness, and [Accounts & Payments](./finance/ACCOUNTS_AND_PAYMENTS.md) for account/payment architecture.
 
 ## Architecture and product
 

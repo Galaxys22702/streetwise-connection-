@@ -7,6 +7,9 @@ const scryptAsync = promisify(scrypt);
 const SESSION_DAYS = integerEnv("SESSION_DAYS", { fallback: 30, min: 1, max: 90 });
 const MAX_EMAIL_LENGTH = 254;
 const MAX_PASSWORD_LENGTH = 256;
+// Fixed dummy hash so unknown-email logins run the same scrypt verify as
+// wrong-password logins, preventing timing-based email enumeration.
+const DUMMY_PASSWORD_HASH = `scrypt$${"0".repeat(32)}$${"0".repeat(128)}`;
 
 function normalizeEmail(value) {
   return String(value || "").trim().toLowerCase();
@@ -112,7 +115,11 @@ export async function loginUser({ email, password }) {
   );
 
   const row = result.rows[0];
-  if (!row || !(await verifyPassword(normalizedPassword, row.password_hash))) {
+  const passwordOk = await verifyPassword(
+    normalizedPassword,
+    row ? row.password_hash : DUMMY_PASSWORD_HASH
+  );
+  if (!row || !passwordOk) {
     const error = new Error("invalid_email_or_password");
     error.statusCode = 401;
     throw error;
