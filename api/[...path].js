@@ -33,7 +33,6 @@ import { buildHealthStatus } from "../src/services/healthService.js";
 import { enforceWaitlistRateLimit } from "../src/services/waitlistRateLimit.js";
 import { enforceRateLimit } from "../src/services/requestRateLimit.js";
 import { joinWaitlist, waitlistStatus } from "../src/services/waitlistService.js";
-import { handleFacebookAdminApi } from "../src/services/facebookAdminApi.js";
 
 export const config = {
   api: {
@@ -136,17 +135,6 @@ export default async function handler(req, res) {
 
   if (url.pathname.startsWith("/api/jarvis/")) {
     return handleJarvisApi({ req, res, url, readJsonBody, sendJson });
-  }
-
-  if (url.pathname.startsWith("/api/admin/facebook")) {
-    return handleFacebookAdminApi({
-      req,
-      res,
-      url,
-      readJsonBody,
-      sendJson,
-      sendError
-    });
   }
 
   if (req.method === "GET" && url.pathname === "/api/public-status") {
