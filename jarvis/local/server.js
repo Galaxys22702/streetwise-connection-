@@ -10,10 +10,8 @@ const assets = new Map([
   ['/jarvis-money.html', 'jarvis-money.html'], ['/jarvis-money.js', 'jarvis-money.js']
 ]);
 
-export function createLocalServer({ apiKey = process.env.OPENROUTER_API_KEY || '', model = process.env.OPENROUTER_MODEL || 'openrouter/free', fetchImpl = fetch } = {}) {
-  // The HP runner always uses the guarded free OpenRouter route, regardless of
-  // unrelated OpenAI/custom-provider settings inherited from another project.
-  const env = { OPENROUTER_API_KEY: apiKey, OPENROUTER_MODEL: model };
+export function createLocalServer({ apiKey = process.env.JARVIS_AI_API_KEY || process.env.JARVIS_AI_KEY || '', model = process.env.JARVIS_AI_MODEL || '', baseUrl = process.env.JARVIS_AI_BASE_URL || process.env.JARVIS_AI_URL || '', fetchImpl = fetch } = {}) {
+  const env = { JARVIS_AI_API_KEY: apiKey, JARVIS_AI_MODEL: model, JARVIS_AI_BASE_URL: baseUrl };
   let aiConfigured = false;
   try { aiConfigured = Boolean(resolveJarvisProvider(env)); } catch { /* Report invalid routing on chat. */ }
   let inFlight = false;
@@ -52,7 +50,7 @@ export function createLocalServer({ apiKey = process.env.OPENROUTER_API_KEY || '
       try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, { error: 'Invalid JSON' }); }
       const message = typeof input?.message === 'string' ? input.message.trim() : '';
       if (!message || message.length > 4000) return send(400, { error: 'Message must be 1–4000 characters' });
-      if (!apiKey) return send(503, { error: 'AI not configured. Restart with the Windows launcher and enter your OpenRouter key in its hidden prompt.' });
+      if (!aiConfigured) return send(503, { error: 'AI not configured. Set JARVIS_AI_BASE_URL, JARVIS_AI_MODEL and JARVIS_AI_API_KEY, or restart with the Windows launcher and enter your provider key in its hidden prompt.' });
       if (inFlight) return send(429, { error: 'Wait for the current response.' });
       inFlight = true;
       try {
@@ -62,10 +60,9 @@ export function createLocalServer({ apiKey = process.env.OPENROUTER_API_KEY || '
       } finally { inFlight = false; }
     } catch (error) {
       const notices = {
-        jarvis_free_model_required: 'Choose openrouter/free or a model ending in :free. Paid models are blocked.',
-        jarvis_provider_auth_failed: 'OpenRouter did not accept the API key. Check it in your OpenRouter account.',
-        jarvis_provider_billing_required: 'OpenRouter refused this free request because of account restrictions. No paid fallback was attempted.',
-        jarvis_provider_rate_limited: 'OpenRouter free quota is busy or exhausted. Wait before retrying; changing models does not reset it.'
+        jarvis_provider_auth_failed: 'The AI provider did not accept the API key. Check your provider settings.',
+        jarvis_provider_billing_required: 'The AI provider refused this request because of account or billing restrictions.',
+        jarvis_provider_rate_limited: 'The AI provider is rate-limited. Wait before retrying.'
       };
       if (error.retryAfterSeconds) res.setHeader('Retry-After', String(error.retryAfterSeconds));
       if (!res.headersSent) send(error.statusCode || 502, { error: notices[error.message] || 'Request failed. Try again.' });
