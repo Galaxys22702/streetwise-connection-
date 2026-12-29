@@ -14,7 +14,6 @@ COPY database ./database
 COPY scripts ./scripts
 COPY docs ./docs
 COPY test ./test
-COPY app/llm ./app/llm
 COPY jarvis ./jarvis
 RUN node --check src/server.js \
  && node --check src/services/authService.js \

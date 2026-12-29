@@ -83,7 +83,7 @@ test("preview serves static assets and never calls live APIs", async () => {
   const env = {
     STREETWISE_PREVIEW: "true",
     JARVIS_ACCESS_TOKEN: token,
-    OPENROUTER_API_KEY: "not-a-real-key",
+    JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model",
     ASSETS: { fetch: async () => new Response("preview asset") }
   };
 
@@ -115,7 +115,7 @@ test("preview serves static assets and never calls live APIs", async () => {
 test("rejects an incorrect JARVIS token", async () => {
   const res = await worker.fetch(new Request(`${base}/api/jarvis/status`, {
     headers: { authorization: "Bearer incorrect" }
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key" });
+  }), { JARVIS_ACCESS_TOKEN: token, JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model" });
   assert.equal(res.status, 401);
   assert.equal((await res.json()).error, "jarvis_access_denied");
 });
@@ -131,32 +131,31 @@ test("connects with correct JARVIS token but reports missing provider", async ()
   assert.equal(status.computerControl, false);
 });
 
-test("routes chat only to OpenRouter's free model with zero price ceiling", async () => {
+test("routes chat only to the configured custom provider", async () => {
   globalThis.fetch = async (url, options) => {
-    assert.equal(String(url), "https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(String(url), "https://custom.example/v1/chat/completions");
     assert.equal(options.headers.authorization, "Bearer not-a-real-key");
     const body = JSON.parse(options.body);
-    assert.equal(body.model, "openrouter/free");
-    assert.deepEqual(body.provider.max_price, { prompt: 0, completion: 0 });
+    assert.equal(body.model, "custom-model");
     assert.equal(body.messages[1].content, "Hello");
     return Response.json({ choices: [{ message: { content: "Hi there" } }] });
   };
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] })
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key" });
+  }), { JARVIS_ACCESS_TOKEN: token, JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model" });
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, reply: "Hi there", source: "ai" });
 });
 
-test("never calls paid models even when configured", async () => {
-  globalThis.fetch = async () => { throw new Error("Paid model request must not occur"); };
+test("never calls a provider when chat is not configured", async () => {
+  globalThis.fetch = async () => { throw new Error("Unconfigured request must not occur"); };
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] })
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key", JARVIS_AI_MODEL: "openai/gpt-4" });
+  }), { JARVIS_ACCESS_TOKEN: token });
   assert.equal(res.status, 503);
-  assert.equal((await res.json()).error, "jarvis_free_model_required");
+  assert.equal((await res.json()).error, "jarvis_ai_not_configured");
 });
 
 test("rejects malformed chat history before provider call", async () => {
@@ -164,18 +163,18 @@ test("rejects malformed chat history before provider call", async () => {
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "assistant", content: "bad" }] })
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key" });
+  }), { JARVIS_ACCESS_TOKEN: token, JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model" });
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, "jarvis_invalid_messages");
 });
 
-test("refuses paid-provider response without retry or fallback", async () => {
+test("refuses billing response without retry", async () => {
   let calls = 0;
   globalThis.fetch = async () => { calls++; return Response.json({}, { status: 402 }); };
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] })
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key" });
+  }), { JARVIS_ACCESS_TOKEN: token, JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model" });
   assert.equal(res.status, 502);
   assert.equal((await res.json()).error, "jarvis_provider_billing_required");
   assert.equal(calls, 1);
@@ -191,8 +190,8 @@ test("provides local /status without an AI key", async () => {
   assert.equal((await res.json()).source, "streetwise.status");
 });
 
-test("JARVIS ONLINE is a clearly labeled local connectivity probe and spends no free quota", async () => {
-  globalThis.fetch = async () => { throw new Error("Local status probe must never reach OpenRouter"); };
+test("JARVIS ONLINE is a clearly labeled local connectivity probe and spends no provider quota", async () => {
+  globalThis.fetch = async () => { throw new Error("Local status probe must never reach a provider"); };
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "user", content: "JARVIS ONLINE" }] })
@@ -200,10 +199,10 @@ test("JARVIS ONLINE is a clearly labeled local connectivity probe and spends no 
   assert.equal(res.status, 200);
   const result = await res.json();
   assert.equal(result.source, "streetwise.status");
-  assert.match(result.reply, /local status reply, not an OpenRouter AI response/i);
+  assert.match(result.reply, /local status reply, not an AI response/i);
 });
 
-test("provider 429 preserves a safe daily Retry-After without paid fallback or automatic retries", async () => {
+test("provider 429 preserves a safe daily Retry-After without automatic retries", async () => {
   let calls = 0;
   globalThis.fetch = async () => {
     calls++;
@@ -214,7 +213,7 @@ test("provider 429 preserves a safe daily Retry-After without paid fallback or a
   const res = await worker.fetch(new Request(`${base}/api/jarvis/chat`, {
     method: "POST", headers: { ...auth, "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] })
-  }), { JARVIS_ACCESS_TOKEN: token, OPENROUTER_API_KEY: "not-a-real-key" });
+  }), { JARVIS_ACCESS_TOKEN: token, JARVIS_AI_API_KEY: "not-a-real-key", JARVIS_AI_BASE_URL: "https://custom.example/v1", JARVIS_AI_MODEL: "custom-model" });
   assert.equal(res.status, 429);
   assert.equal(res.headers.get("retry-after"), "86400");
   assert.deepEqual(await res.json(), { error: "jarvis_provider_rate_limited" });

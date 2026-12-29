@@ -4,8 +4,6 @@ const WAITLIST_URL = "https://wzzreonjszvcldifoaod.supabase.co/functions/v1/stre
 const CONSENT_VERSION = "2026-08-26";
 const MAX_BODY_BYTES = 2048;
 const MAX_CHAT_BODY_BYTES = 20_000;
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const FREE_MODEL = "openrouter/free";
 const JARVIS_INSTRUCTIONS = [
   "You are Jarvis, a helpful private assistant to the Streetwise Connection owner.",
   "Answer clearly and practically. Never claim you accessed files, used tools, changed settings, purchased items, or ran commands.",
@@ -152,9 +150,18 @@ async function sameSecret(supplied, expected) {
   return different === 0;
 }
 
-function freeModel(env) {
-  const model = String(env?.JARVIS_AI_MODEL || FREE_MODEL).trim();
-  return model === FREE_MODEL || /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._:-]+:free$/.test(model) ? model : null;
+function jarvisProvider(env) {
+  const key = String(env?.JARVIS_AI_API_KEY || env?.JARVIS_AI_KEY || "").trim();
+  const base = String(env?.JARVIS_AI_BASE_URL || env?.JARVIS_AI_URL || "").trim();
+  const model = String(env?.JARVIS_AI_MODEL || "").trim();
+  if (!key || !base || !model) return null;
+  try {
+    const endpoint = new URL(base);
+    if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.hash || endpoint.search) return null;
+    const path = endpoint.pathname.replace(/\/+$/, "");
+    endpoint.pathname = path.endsWith("/chat/completions") ? path : `${path}/chat/completions`;
+    return { key, endpoint, model };
+  } catch { return null; }
 }
 
 function cleanMessages(value) {
@@ -202,19 +209,18 @@ async function jarvisChat(request, env) {
     return json(200, {
       ok: true,
       reply: probe
-        ? "JARVIS web connection is online. This is a local status reply, not an OpenRouter AI response. Free AI availability has not been verified."
+        ? "JARVIS web connection is online. This is a local status reply, not an AI response. AI availability has not been verified."
         : "Streetwise Connection's website is live. Public launch mode: waitlist. Cellular service is not live.",
       source: "streetwise.status"
     });
   }
 
-  const key = String(env?.OPENROUTER_API_KEY || "").trim();
-  if (!key) return json(503, { error: "jarvis_ai_not_configured" });
-  const model = freeModel(env);
-  if (!model) return json(503, { error: "jarvis_free_model_required" });
+  const provider = jarvisProvider(env);
+  if (!provider) return json(503, { error: "jarvis_ai_not_configured" });
+  const { key, model } = provider;
 
   try {
-    const upstream = await fetch(OPENROUTER_URL, {
+    const upstream = await fetch(provider.endpoint, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(30_000),
@@ -226,15 +232,14 @@ async function jarvisChat(request, env) {
         model,
         messages: [{ role: "system", content: JARVIS_INSTRUCTIONS }, ...messages],
         max_completion_tokens: 1000,
-        stream: false,
-        provider: { max_price: { prompt: 0, completion: 0 } }
+        stream: false
       })
     });
     if (!upstream.ok) {
       try { await upstream.body?.cancel(); } catch { /* Never log private upstream content. */ }
       if (upstream.status === 429) {
         const retry = upstream.headers.get("retry-after") || "";
-        // Never retry automatically: failed free requests can consume daily quota.
+        // Never retry automatically: failed requests can consume provider quota.
         // Preserve a bounded numeric Retry-After, including a possible daily reset.
         const seconds = /^\d{1,6}$/.test(retry) ? Math.min(86400, Number(retry)) : null;
         return json(429, { error: "jarvis_provider_rate_limited" }, seconds === null ? {} : { "retry-after": String(seconds) });
@@ -266,7 +271,7 @@ async function jarvisApi(request, env, path) {
     return json(200, {
       ok: true,
       name: "Jarvis",
-      aiConfigured: Boolean(String(env?.OPENROUTER_API_KEY || "").trim() && freeModel(env)),
+      aiConfigured: Boolean(jarvisProvider(env)),
       capabilities: ["streetwise.status"],
       computerControl: false,
       commandsAvailable: false
