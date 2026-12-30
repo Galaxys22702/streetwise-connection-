@@ -231,7 +231,7 @@ async function main() {
   console.log(summary);
 
   if (process.env.GITHUB_STEP_SUMMARY) {
-    await appendFile(process.env.GITHUB_STEP_SUMMARY, summary);
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, apply ? 'Approved branch cleanup completed.\n' : 'Branch cleanup preview completed.\n');
   }
 }
 

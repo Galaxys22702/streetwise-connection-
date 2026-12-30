@@ -1,6 +1,6 @@
 # MOONFIRE mobile gateway (prototype)
 
-Standalone Node 24 HTTP gateway. This is **not** an OpenClaw connection or a deployed cloud service.
+Standalone Node 24 HTTP gateway for local status checks.
 
 ## Run locally
 
@@ -31,6 +31,6 @@ Do not open port 8787 to the internet. Put the service behind an authenticated, 
 ## Limitations
 
 - Gateway process must be running on an authorized host.
-- HTTPS, device pairing, rate limits, and OpenClaw integration are **not implemented** in this prototype.
+- HTTPS, device pairing, and rate limits are **not implemented** in this prototype.
 - Do not expose this prototype publicly or use it for sensitive data.
 - Run automated tests and review security before deployment.

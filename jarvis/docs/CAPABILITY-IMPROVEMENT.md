@@ -13,7 +13,7 @@ JARVIS should outperform a general-purpose chat assistant on **the owner's verif
 
 ## Continuous improvement without unsafe self-modification
 - Keep a failure log with reproduction steps, root cause, fix, and regression test.
-- Build task-specific evaluations for routing, storefront, GitHub PR triage, Railway/OpenClaw health, model fallback, and privacy.
+- Build task-specific evaluations for routing, storefront, GitHub PR triage, local JARVIS health, model fallback, and privacy.
 - Compare candidate models using task completion, correctness, latency, cost, and safety. Prefer the lowest-cost model meeting the quality threshold.
 - Distinguish gateway HTTP 200 from an actual completed model answer. Verify response content and timeout/fallback behavior.
 - Persist useful user-approved preferences only in authorized storage; do not store API keys or personal data in source control.
@@ -21,4 +21,4 @@ JARVIS should outperform a general-purpose chat assistant on **the owner's verif
 - No autonomous permission expansion, credential discovery, silent deployment, or deletion of persistent state.
 
 ## Acceptance criteria
-A capability improvement is complete only with reproducible evidence, a regression test, an audit trail, and a rollback path. This document is a development standard, **not** a live change to the OpenClaw model or runtime.
+A capability improvement is complete only with reproducible evidence, a regression test, an audit trail, and a rollback path. This document is a development standard, **not** a live change to the deployed model or runtime.
