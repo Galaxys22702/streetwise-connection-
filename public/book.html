@@ -7,6 +7,8 @@
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://streetwise-connection.vercel.app/book.html" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/appointments.css" />
+  <script type="module" src="/appointments.js"></script>
   <title>Book Phone Help | Streetwise Connection Las Vegas</title>
 </head>
 <body>
@@ -23,8 +25,8 @@
     <section class="services-section" aria-labelledby="booking-heading">
       <div class="services-intro">
         <p class="eyebrow">Independent tech support · Las Vegas</p>
-        <h1 id="booking-heading">Request phone help.</h1>
-        <p class="statement">Choose the service you need, then message Streetwise to request an appointment. We will confirm the time and scope before any work begins.</p>
+        <h1 id="booking-heading">Request <span>phone help.</span></h1>
+        <p class="statement">Pick a service and request a time. We’ll confirm availability and pricing before any work begins.</p>
         <p>No online payment or cellular service activation is offered here. Never send passwords, verification codes, account PINs or payment card details in a message.</p>
       </div>
       <div class="service-grid" aria-label="Available support services">
@@ -33,9 +35,35 @@
         <article class="service-card"><div><span>03</span><strong>$69</strong></div><h2>Security setup</h2><p>Updates, screen-lock guidance, account protection review and spam controls.</p></article>
         <article class="service-card"><div><span>04</span><strong>$25</strong></div><h2>eSIM installation help</h2><p>Guided installation with your existing carrier's compatible eSIM. No Streetwise cellular service is being sold.</p></article>
       </div>
+      <form class="panel" id="request" hidden method="post" action="/api/appointments">
+        <h2>Request an appointment</h2>
+        <p>All times are in Las Vegas. Your appointment is pending until you receive confirmation.</p>
+        <div class="fields">
+          <label>Service
+            <select required name="service">
+              <option value="">Choose a service</option>
+              <option value="setup">Quick phone setup · $29</option>
+              <option value="transfer">Transfer + setup · $49</option>
+              <option value="security">Security setup · $69</option>
+              <option value="esim">eSIM installation help · $25</option>
+            </select>
+          </label>
+          <label>Contact email<input type="email" autocomplete="email" name="email" maxlength="254" required /></label>
+          <label>Preferred day<input type="date" name="day" required /></label>
+          <label>Preferred start time<select name="slot" required><option value="">Choose a time</option></select></label>
+        </div>
+        <label class="consent"><input type="checkbox" name="consent" required />I agree that Streetwise may store my email and appointment details and contact me about this request. This does not sign me up for marketing.</label>
+        <button class="button" type="submit">Send request</button>
+        <p id="feedback" role="status"></p>
+      </form>
+      <section class="panel" id="receipt" hidden tabindex="-1">
+        <h2>Request received</h2>
+        <p id="summary"></p>
+        <p>Save your reference. We’ll contact you by email to confirm a time. No payment has been taken.</p>
+      </section>
       <div class="service-booking">
         <div>
-          <strong>By appointment only</strong>
+          <strong>Request by message</strong>
           <p>Message the service name, phone model, and preferred appointment day. Do not include sensitive account information. Prices are for listed support tasks; extra work requires a separate quote.</p>
         </div>
         <a class="button" href="https://www.instagram.com/streetwiseconnection/" target="_blank" rel="noopener noreferrer">Request an appointment @streetwiseconnection ↗</a>

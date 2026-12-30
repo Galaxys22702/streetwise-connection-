@@ -1,0 +1,44 @@
+[hidden] { display: none !important; }
+.services-section, .desk { padding: clamp(28px,5vw,60px) 0; }
+.services-intro { max-width: 100%; }
+.services-intro .statement { font-size: 1.13rem; line-height: 1.5; letter-spacing: normal; margin-top: 14px; }
+.services-intro > p:last-child { font-size: .93rem; }
+h1 { font-size: clamp(2.45rem,6vw,5.2rem); text-transform: none; letter-spacing: -.055em; line-height: 1.05; }
+h2, .service-card h2 { font-size: 1.18rem; letter-spacing: -.025em; line-height: 1.2; margin: 14px 0 6px; }
+.service-grid { margin: 24px 0; gap: 12px; }
+.service-card { padding: 18px; border-radius: 16px; }
+.service-card p { font-size: .91rem; }
+.panel, .job {
+  padding: clamp(16px,3vw,28px); border-radius: 18px; border: 1px solid var(--line-strong);
+  background: #081327; margin: 18px 0; overflow-wrap: anywhere;
+}
+.panel h2 { margin-top: 0; }
+.fields { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+.panel label { display:grid; gap: 7px; font-weight: 650; font-size: .93rem; color: var(--ink); min-width: 0; }
+.panel input:not([type=checkbox]), .panel select {
+  appearance: auto; border: 1px solid #435777; background: #040c1d; color: var(--ink); font: inherit;
+  font-size: 16px; height: 48px; border-radius: 9px; padding: 0 10px; width: 100%; min-width: 0;
+}
+.panel label.consent { display:flex; align-items: flex-start; margin: 20px 0; line-height: 1.45; font-weight: 450; }
+.consent input { width: 20px; height: 20px; flex: none; margin: 1px 6px 0 0; }
+.panel p, .job p { margin: 8px 0; font-size: .98rem; line-height: 1.5; }
+.panel button, .desk button { cursor: pointer; min-height: 44px; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+#feedback, #notice { color: var(--gold-bright); overflow-wrap: anywhere; }
+#receipt { border-color: var(--success); }
+#receipt h2 { color: var(--success); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.actions button { border: 1px solid #48668b; color: var(--ink); background: #102849; border-radius: 10px; padding: 10px 16px; font: inherit; }
+.actions button:hover { border-color: var(--blue-bright); }
+.job strong { color: var(--blue-bright); }
+.job small { color: var(--muted); }
+@media(max-width:660px) {
+  .fields { grid-template-columns: minmax(0,1fr); }
+  .service-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .service-card { padding: 12px; }
+  .service-card h2 { font-size: 1rem; }
+  .service-card p { font-size: .82rem; line-height: 1.45; }
+  .service-card > div strong { font-size: 1.3rem; }
+  .panel .button { width: 100%; }
+}

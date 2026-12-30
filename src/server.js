@@ -1,3 +1,5 @@
+import { handleAppointments } from "./services/appointments.js";
+import { pool as appointmentPool } from "./db/index.js";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
@@ -151,6 +153,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/health") {
     const health = await buildHealthStatus({ runtime: "node" });
     return sendJson(res, health.statusCode, health.body);
+  }
+
+  if (url.pathname === "/api/appointments" || url.pathname === "/api/appointments/queue") {
+    return handleAppointments({ req, res, url, readJsonBody, db: appointmentPool });
   }
 
   if (url.pathname.startsWith("/api/jarvis/")) {

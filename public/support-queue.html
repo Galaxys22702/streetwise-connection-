@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <title>Appointment queue | Streetwise Connection</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/appointments.css" />
+  <script type="module" src="/support-queue.js"></script>
+</head>
+<body>
+  <main class="desk">
+    <p class="eyebrow">Streetwise Connection · Owner access</p>
+    <h1>Appointment <span>queue</span></h1>
+    <p>Las Vegas time. Contact each customer separately. Changing a status sends no message.</p>
+    <form class="panel" id="unlock" method="post" action="/api/appointments/queue">
+      <label>Owner access key<input required id="access" type="password" autocomplete="off" maxlength="256" /></label>
+      <div class="actions"><button>Open queue</button></div>
+    </form>
+    <div id="controls" class="actions" hidden>
+      <button id="refresh">Refresh</button><button id="previous">Previous</button>
+      <button id="next">Next</button><button id="lock">Lock</button>
+    </div>
+    <p role="status" id="notice"></p>
+    <section id="jobs" aria-label="Appointments"></section>
+  </main>
+</body>
+</html>
