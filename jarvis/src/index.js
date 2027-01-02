@@ -20,3 +20,5 @@ export { createPricingTool } from "./tools/commerce/pricing.js";
 export { createCartStore, createCartTool } from "./tools/commerce/cart.js";
 export { createCheckoutTool } from "./tools/commerce/checkout.js";
 export { createOrderTool } from "./tools/commerce/orders.js";
+
+export { createAbuseipdbPreviewTool, abuseipdbPreviewCapability } from "./tools/abuseipdbPreview.js";
