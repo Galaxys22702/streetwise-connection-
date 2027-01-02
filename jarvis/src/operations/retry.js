@@ -19,6 +19,10 @@ export function createRetryController({
     if (!Number.isInteger(attempt) || attempt < 1) return false;
     if (attempt >= maxAttempts) return false;
     if (!allowed.has(errorCode)) return false;
+    if (!Number.isInteger(riskTier) || riskTier < 0 || riskTier > 3) return false;
+    if (!["development", "test", "production"].includes(environment)) return false;
+    // Provider quota/rate-limit failures must not trigger automatic retries.
+    if (["402", "429", "quota_exhausted", "rate_limited", "insufficient_balance"].includes(errorCode)) return false;
 
     // Never retry elevated-risk operations implicitly.
     if (riskTier > 0 && explicitRetry !== true) return false;

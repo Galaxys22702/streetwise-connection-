@@ -8,8 +8,6 @@ const allowedWriteWorkflows = new Set([
   "guard-main-provenance.yml"
 ]);
 const credentialedWorkflows = new Set([
-  "facebook-auto-post.yml",
-  "facebook-ops-heartbeat.yml",
   "provider-validation.yml",
   "stripe-test-validation.yml"
 ]);
@@ -132,25 +130,6 @@ if (
   !cleanupJob.includes("CLEANUP_APPROVED_SHA: ${{ inputs.expected_sha }}")
 ) {
   fail("branch cleanup deletion job must require a specific approved branch and SHA");
-}
-
-const facebookAutoPostWorkflow = await readFile(
-  path.join(workflowsDir, "facebook-auto-post.yml"),
-  "utf8"
-);
-if (!/FACEBOOK_AUTO_POST_ENABLED:[^\n]*\|\|\s*'false'/.test(facebookAutoPostWorkflow)) {
-  fail("facebook-auto-post.yml must default FACEBOOK_AUTO_POST_ENABLED to false");
-}
-if (/FACEBOOK_AUTO_POST_ENABLED:[^\n]*\|\|\s*'true'/.test(facebookAutoPostWorkflow)) {
-  fail("facebook-auto-post.yml must never opt into scheduled posting by default");
-}
-
-const facebookAutoPostRunner = await readFile(
-  path.join(root, "scripts", "facebook-auto-post.js"),
-  "utf8"
-);
-if (!/FACEBOOK_AUTO_POST_ENABLED\s*\?\?\s*"false"/.test(facebookAutoPostRunner)) {
-  fail("facebook-auto-post runner must default FACEBOOK_AUTO_POST_ENABLED to false");
 }
 
 const guard = await readFile(path.join(root, ".github", "workflows", "guard-main-provenance.yml"), "utf8");

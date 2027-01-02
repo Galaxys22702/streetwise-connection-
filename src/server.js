@@ -37,7 +37,6 @@ import { buildHealthStatus } from "./services/healthService.js";
 import { enforceWaitlistRateLimit } from "./services/waitlistRateLimit.js";
 import { enforceRateLimit } from "./services/requestRateLimit.js";
 import { joinWaitlist, waitlistStatus } from "./services/waitlistService.js";
-import { handleFacebookAdminApi } from "./services/facebookAdminApi.js";
 
 const configuredPort = Number(process.env.PORT || 3000);
 if (!Number.isInteger(configuredPort) || configuredPort < 1 || configuredPort > 65535) {
@@ -156,17 +155,6 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith("/api/jarvis/")) {
     return handleJarvisApi({ req, res, url, readJsonBody, sendJson, runtime: "node" });
-  }
-
-  if (url.pathname.startsWith("/api/admin/facebook")) {
-    return handleFacebookAdminApi({
-      req,
-      res,
-      url,
-      readJsonBody,
-      sendJson,
-      sendError
-    });
   }
 
   if (req.method === "GET" && url.pathname === "/api/public-status") {
