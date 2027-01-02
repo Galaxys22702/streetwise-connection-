@@ -3,7 +3,7 @@
 FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 COPY Dockerfile ./Dockerfile
 COPY vercel.json ./vercel.json
 COPY api ./api
@@ -14,9 +14,7 @@ COPY database ./database
 COPY scripts ./scripts
 COPY docs ./docs
 COPY test ./test
-COPY app/llm ./app/llm
 COPY jarvis ./jarvis
-COPY infra/openclaw ./infra/openclaw
 RUN node --check src/server.js \
  && node --check src/services/authService.js \
  && node --check src/services/paymentService.js \
@@ -37,6 +35,7 @@ COPY --from=builder /app/jarvis ./jarvis
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/db ./db
 COPY --from=builder /app/scripts ./scripts
+USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/health || exit 1

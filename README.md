@@ -8,6 +8,8 @@ Streetwise does not own towers or licensed radio spectrum. The commercially real
 
 **Positioning:** Affordable cellular service without the usual confusion.
 
+Instagram: [@streetwiseconnection](https://www.instagram.com/streetwiseconnection/)
+
 ## Current launch state
 
 Launch target updated: **2026-11-21**
@@ -207,16 +209,18 @@ Do not promise unlimited data, unlimited hotspot, guaranteed network switching, 
 ```text
 api/                Vercel API entry points
 src/                application/server code and services
-app/                shared AI routing/guard utilities
-apps/               isolated connectivity and iPhone pilot applications
 jarvis/             JARVIS core modules and local Windows launcher
-infra/openclaw/     OpenClaw gateway image, startup and diagnostics
 public/             static website and browser scripts
 db/migrations/      PostgreSQL migrations
 scripts/            build, syntax checks, tests, migrations, diagnostics
 test/               primary Node.js tests
 docs/               technical, launch, financial, provider and business documents
 lab/                isolated non-production Open5GS validation
+moonfire/           MOONFIRE mobile gateway prototype (status-only)
+tools/              standalone tool prototypes (incl. tools/moonfire)
+integrations/       Git submodules (superpowers, repo-audit-cleanup)
+database/           core foundation SQL and database notes
+cloudflare-worker.js  Cloudflare Worker entry (wrangler.toml configures it)
 .github/workflows/  CI, security and provider/payment/lab validation
 ```
 
@@ -233,10 +237,10 @@ npm run verify
 ```
 
 - `npm run lint` is a dependency-free **JavaScript syntax** and JSON configuration check. It is not ESLint or static type checking; this repository has no tracked TypeScript sources or configured type checker.
-- `npm test` explicitly runs the project's Node.js tests from required `test/`, optional `apps/`, and the repository root. The Docker builder intentionally includes only `test/`; a full checkout runs the pilot and root-level tests too. The same runner powers Vercel packaging and coverage, excludes vendored submodules, and prevents recursive runner discovery.
+- `npm test` explicitly runs the project's Node.js tests from required `test/` and the repository root. The Docker builder intentionally includes only `test/`; a full checkout runs the root-level tests too. The same runner powers Vercel packaging and coverage, excludes vendored submodules, and prevents recursive runner discovery.
 - `npm run build` copies `public/` into the generated `dist/` directory using Node, so it works on Windows. **It replaces `dist/` only**; `dist/` is Git-ignored.
 - `npm run verify` performs syntax validation, the coverage test suite, Vercel configuration and launch gate checks, repository integrity checks, then the local static build.
-- GitHub Actions separately validates Node 24, Docker/database smoke tests, and security scans. A passing local build does **not** prove a successful Vercel, Railway, Cloudflare or OpenRouter deployment.
+- GitHub Actions separately validates Node 24, Docker/database smoke tests, and security scans. A passing local build does **not** prove a successful Vercel or Cloudflare deployment.
 
 Only run the live production smoke check when you intend to check the deployed service:
 

@@ -53,7 +53,8 @@ test("Jarvis uses the server credential and never lets clients supply a system p
 
 test("Jarvis preserves HTTPS and redacts failed provider responses and exceptions", async () => {
   await assert.rejects(chatWithJarvis(question, { env: { ...env, JARVIS_AI_URL: "http://example.com" } }), { message: "jarvis_invalid_provider_url" });
-  for (const fetchImpl of [async () => new Response("test-provider-secret", { status: 401 }), async () => { throw new Error("test-provider-secret"); }, async () => new Response('{"choices":[]}')]) {
+  await assert.rejects(chatWithJarvis(question, { env, fetchImpl: async () => new Response("test-provider-secret", { status: 401 }) }), { message: "jarvis_provider_auth_failed", statusCode: 502 });
+  for (const fetchImpl of [async () => { throw new Error("test-provider-secret"); }, async () => new Response('{"choices":[]}')]) {
     await assert.rejects(chatWithJarvis(question, { env, fetchImpl }), { message: "jarvis_provider_unavailable", statusCode: 502 });
   }
 });

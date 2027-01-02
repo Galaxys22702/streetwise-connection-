@@ -7,6 +7,9 @@ const scryptAsync = promisify(scrypt);
 const SESSION_DAYS = integerEnv("SESSION_DAYS", { fallback: 30, min: 1, max: 90 });
 const MAX_EMAIL_LENGTH = 254;
 const MAX_PASSWORD_LENGTH = 256;
+// Fixed dummy hash so unknown-email logins run the same scrypt verify as
+// wrong-password logins, preventing timing-based email enumeration.
+const DUMMY_PASSWORD_HASH = `scrypt$${"0".repeat(32)}$${"0".repeat(128)}`;
 
 function normalizeEmail(value) {
   return String(value || "").trim().toLowerCase();
@@ -112,7 +115,11 @@ export async function loginUser({ email, password }) {
   );
 
   const row = result.rows[0];
-  if (!row || !(await verifyPassword(normalizedPassword, row.password_hash))) {
+  const passwordOk = await verifyPassword(
+    normalizedPassword,
+    row ? row.password_hash : DUMMY_PASSWORD_HASH
+  );
+  if (!row || !passwordOk) {
     const error = new Error("invalid_email_or_password");
     error.statusCode = 401;
     throw error;
@@ -123,10 +130,16 @@ export async function loginUser({ email, password }) {
   return { user: publicUser(row), session };
 }
 
+function sessionToken(req) {
+  const auth = req.headers.authorization;
+  if (typeof auth !== "string") return null;
+  // Stored session tokens are issued by createSession as base64url.
+  return /^Bearer[ \t]+([A-Za-z0-9_-]{1,512})$/i.exec(auth)?.[1] ?? null;
+}
+
 export async function authenticateRequest(req) {
-  const auth = String(req.headers.authorization || "");
-  const match = auth.match(/^Bearer\s+(.+)$/i);
-  if (!match || match[1].length > 512) return null;
+  const token = sessionToken(req);
+  if (!token) return null;
 
   const result = await query(
     `SELECT u.id, u.email, u.created_at
@@ -134,15 +147,14 @@ export async function authenticateRequest(req) {
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > NOW()
      LIMIT 1`,
-    [hashToken(match[1])]
+    [hashToken(token)]
   );
 
   return result.rows[0] ? publicUser(result.rows[0]) : null;
 }
 
 export async function logoutRequest(req) {
-  const auth = String(req.headers.authorization || "");
-  const match = auth.match(/^Bearer\s+(.+)$/i);
-  if (!match || match[1].length > 512) return;
-  await query("DELETE FROM sessions WHERE token_hash = $1", [hashToken(match[1])]);
+  const token = sessionToken(req);
+  if (!token) return;
+  await query("DELETE FROM sessions WHERE token_hash = $1", [hashToken(token)]);
 }
