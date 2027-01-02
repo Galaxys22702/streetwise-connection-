@@ -8,7 +8,11 @@ export function createPolicy({
   async function evaluate({ request, tool, environment = "development" }) {
     if (!request?.actorId) return deny("identity_required");
     if (!tool) return deny("tool_not_found");
-    if (!permissions[request.actorId]?.includes(tool.id)) return deny("capability_not_authorized");
+    const grants = Object.hasOwn(permissions, request.actorId) ? permissions[request.actorId] : null;
+    if (!Array.isArray(grants) || !grants.includes(tool.id)) return deny("capability_not_authorized");
+    if (!Number.isInteger(tool.riskTier) || tool.riskTier < 0 || tool.riskTier > 3) return deny("invalid_risk_tier");
+    // A dry run must not execute a mutating tool or consume an approval.
+    if (request.metadata?.dryRun === true && tool.riskTier > 0) return deny("dry_run_mutation_blocked");
     if (!["development", "test", "production"].includes(environment)) return deny("invalid_environment");
     if (environment === "production" && tool.productionEnabled !== true) return deny("production_execution_disabled");
 
